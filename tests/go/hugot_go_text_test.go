@@ -114,3 +114,9 @@ func TestDecisionPipelineValidationGo(t *testing.T) {
 	t.Skip("Skipping test: decision models currently require the ORT backend (no Go backend support yet)")
 	runGoPipelineValidation(t, testutil.DecisionPipelineValidation)
 }
+
+// GLiNER
+
+func TestGLiNERPipelineGo(t *testing.T) {
+	runGoPipeline(t, testutil.GLiNERPipelineGoMLXUnsupported)
+}
