@@ -3,11 +3,11 @@ module github.com/knights-analytics/hugot
 go 1.27.0
 
 require (
-	github.com/gomlx/compute v0.1.28
-	github.com/gomlx/compute-onnx v0.1.28
+	github.com/gomlx/compute v0.1.33
+	github.com/gomlx/compute-onnx v0.1.33
 	github.com/gomlx/go-huggingface v0.4.32
-	github.com/gomlx/go-xla v0.4.28
-	github.com/gomlx/gomlx v0.28.34
+	github.com/gomlx/go-xla v0.4.33
+	github.com/gomlx/gomlx v0.28.39
 	github.com/gomlx/onnx-gomlx v0.5.31
 	github.com/knights-analytics/ortgenai v0.3.5
 	github.com/microsoft/onnxruntime/go v0.0.0-20261111070922-6cc3c09506ec
@@ -31,3 +31,13 @@ require (
 	golang.org/x/term v0.48.0 // indirect
 	k8s.io/klog/v2 v2.140.0 // indirect
 )
+
+replace github.com/gomlx/go-huggingface => github.com/daescha/go-huggingface v0.0.0-20261124094350-dd758551ac6a
+
+replace github.com/gomlx/compute => github.com/gomlx/compute v0.1.28
+
+replace github.com/gomlx/compute-onnx => github.com/gomlx/compute-onnx v0.1.28
+
+replace github.com/gomlx/go-xla => github.com/gomlx/go-xla v0.4.28
+
+replace github.com/gomlx/gomlx => github.com/gomlx/gomlx v0.28.34

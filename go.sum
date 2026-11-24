@@ -26,6 +26,8 @@ github.com/clipperhouse/displaywidth v0.11.0 h1:lBc6kY44VFw+TDx4I8opi/EtL9m20WSE
 github.com/clipperhouse/displaywidth v0.11.0/go.mod h1:bkrFNkf81G8HyVqmKGxsPufD3JhNl3dSqnGhOoSD/o0=
 github.com/clipperhouse/uax29/v2 v2.7.0 h1:+gs4oBZ2gPfVrKPthwbMzWZDaAFPGYK72F0NJv2v7Vk=
 github.com/clipperhouse/uax29/v2 v2.7.0/go.mod h1:EFJ2TJMRUaplDxHKj1qAEhCtQPW2tJSwu5BF98AuoVM=
+github.com/daescha/go-huggingface v0.0.0-20261124094350-dd758551ac6a h1:ZLezLNqS09ih5Z8gDrqAcxEy43yNw4bGLR/2q7zfMgU=
+github.com/daescha/go-huggingface v0.0.0-20261124094350-dd758551ac6a/go.mod h1:IR0/gTB7W/+xpF4wpZnTnZEuSjqePMxPiNhQZdEZATw=
 github.com/eliben/go-sentencepiece v0.7.0 h1:QpP9HpLXF7/TAZoskolXm7heEWkh9vpHVUgGR1AbY3o=
 github.com/eliben/go-sentencepiece v0.7.0/go.mod h1:nNYk4aMzgBoI6QFp4LUG8Eu1uO9fHD9L5ZEre93o9+c=
 github.com/go-logr/logr v1.4.4 h1:tG4xh9yMsRCAiodLVTxyrkzSZ9+o0L1Kg/+cPVcbP/8=
@@ -40,10 +42,8 @@ github.com/gomlx/compute-onnx v0.1.28 h1:hoySn1M2KlBrmyfH7Hqmll5HE0dq+n6Saai0X0O
 github.com/gomlx/compute-onnx v0.1.28/go.mod h1:YgnHw6ExWhEF97tf12I1P5tXqtV4WNB8jD7SvCi9ghk=
 github.com/gomlx/exceptions v0.0.3 h1:HKnTgEjj4jlmhr8zVFkTP9qmV1ey7ypYYosQ8GzXWuM=
 github.com/gomlx/exceptions v0.0.3/go.mod h1:uHL0TQwJ0xaV2/snJOJV6hSE4yRmhhfymuYgNredGxU=
-github.com/gomlx/go-darwinml v0.1.5 h1:ShwBhjPrfM8M2qHqpu1wR2Q+jLpqeys0MlVkfVjCOhQ=
-github.com/gomlx/go-darwinml v0.1.5/go.mod h1:Yzvbfx4aJ6G9Mz5w5D532kKWGKslaA5w4kV9UBC0OxY=
-github.com/gomlx/go-huggingface v0.4.32 h1:bw/nY5FAgVWTVX7ZOxsK6FhGn/hz2CdwKax00heFpBw=
-github.com/gomlx/go-huggingface v0.4.32/go.mod h1:H+VXf59NxO35kKu2sUQnmcQgx0J3HkpejALhkGG2wbo=
+github.com/gomlx/go-darwinml v0.1.10 h1:YQjlyQuSoydOIcDyUacBdPY8NGT7gWcGm7dWvCN6UwA=
+github.com/gomlx/go-darwinml v0.1.10/go.mod h1:lKuNGBgXc7SqBlM38Ws7qIhF1D4PsYt23TMrBtzqPmE=
 github.com/gomlx/go-xla v0.4.28 h1:Q2ER7cJj5r6HzTh9oKOyWwNMu2DgiE8bt4jvf24eWTw=
 github.com/gomlx/go-xla v0.4.28/go.mod h1:J7VKz//rYjyCsS8liRTAUsPziwL7FKkKoj/jeyMHRN8=
 github.com/gomlx/gomlx v0.28.34 h1:oUsFSClHMNVnI7hfFdHPxeqy7tD5ggtD64wdjHrB7ds=
