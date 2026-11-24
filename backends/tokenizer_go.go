@@ -1,7 +1,10 @@
 package backends
 
 import (
+	"encoding/json"
 	"fmt"
+	"math"
+	"slices"
 	"strings"
 
 	"github.com/gomlx/go-huggingface/tokenizers/api"
@@ -13,6 +16,14 @@ type GoTokenizer struct {
 	Tokenizer     *hftokenizer.Tokenizer
 	TypeIDs       bool
 	AttentionMask bool
+	prefix        []int
+	suffix        []int
+	unigram       map[string]unigramPiece
+}
+
+type unigramPiece struct {
+	id    int
+	score float64
 }
 
 func loadGoTokenizer(tokenizerBytes []byte, model *Model) error {
@@ -31,12 +42,12 @@ func loadGoTokenizer(tokenizerBytes []byte, model *Model) error {
 		return optErr
 	}
 
+	goTK := &GoTokenizer{Tokenizer: tk, TypeIDs: typeIDs, AttentionMask: attentionMask}
+	if err := goTK.loadWordEncoding(tokenizerBytes); err != nil {
+		return err
+	}
 	model.Tokenizer = &Tokenizer{
-		GoTokenizer: &GoTokenizer{
-			Tokenizer:     tk,
-			TypeIDs:       typeIDs,
-			AttentionMask: attentionMask,
-		},
+		GoTokenizer:      goTK,
 		MaxAllowedTokens: model.MaxPositionEmbeddings,
 		close: func() error {
 			return nil
@@ -56,7 +67,7 @@ func getGoTokenizerOptions(model *Model) (api.EncodeOptions, bool, bool, error) 
 			typeIDs = true
 		case "attention_mask":
 			attentionMask = true
-		case "position_ids", "piece_ids", "piece_lengths", "forward_hidden", "forward_cell", "backward_hidden", "backward_cell", "inputs_embeds", "audio_codes", "image_ids", "option_index":
+		case "position_ids", "piece_ids", "piece_lengths", "words_mask", "text_lengths", "span_idx", "span_mask", "forward_hidden", "forward_cell", "backward_hidden", "backward_cell", "inputs_embeds", "audio_codes", "image_ids", "option_index":
 			continue
 		default:
 			// Skip inputs that are handled at the model level
@@ -190,4 +201,101 @@ func allInputTokensGo(pipeline *BasePipeline) error {
 		IncludeSpecialTokensMask: true,
 	})
 	return err
+}
+
+// loadWordEncoding finds the post-processor's special tokens by encoding an empty text and keeps Unigram scores for EncodeWord.
+func (t *GoTokenizer) loadWordEncoding(tokenizerBytes []byte) error {
+	a, b := t.Tokenizer.Encode("a"), t.Tokenizer.Encode("")
+	lead, trail := 0, 0
+	for lead < len(b) && a[lead] == b[lead] {
+		lead++
+	}
+	for trail < len(b)-lead && a[len(a)-1-trail] == b[len(b)-1-trail] {
+		trail++
+	}
+	t.prefix, t.suffix = a[:lead], a[len(a)-trail:]
+	var config struct {
+		Model struct {
+			Type  string            `json:"type"`
+			Vocab []json.RawMessage `json:"vocab"`
+		} `json:"model"`
+	}
+	if err := json.Unmarshal(tokenizerBytes, &config); err != nil || config.Model.Type != "Unigram" {
+		return nil
+	}
+	t.unigram = make(map[string]unigramPiece, len(config.Model.Vocab))
+	for id, raw := range config.Model.Vocab {
+		var entry [2]any
+		if err := json.Unmarshal(raw, &entry); err != nil {
+			return fmt.Errorf("parsing Unigram vocab entry %d: %w", id, err)
+		}
+		piece, okPiece := entry[0].(string)
+		score, okScore := entry[1].(float64)
+		if !okPiece || !okScore {
+			return fmt.Errorf("Unigram vocab entry %d is not [piece, score]", id)
+		}
+		t.unigram[piece] = unigramPiece{id: id, score: score}
+	}
+	return nil
+}
+
+func encodeWordGo(tk *Tokenizer, word string) []int {
+	t := tk.GoTokenizer
+	ids := t.Tokenizer.Encode(word)
+	ids = ids[min(len(t.prefix), len(ids)):max(len(ids)-len(t.suffix), len(t.prefix))]
+	if t.unigram == nil {
+		return ids
+	}
+	var text strings.Builder
+	for _, id := range ids {
+		piece, ok := t.Tokenizer.IDToToken(id)
+		if !ok || t.unigram[piece].id != id {
+			return ids
+		}
+		text.WriteString(piece)
+	}
+	var out []int
+	for s := text.String(); s != ""; {
+		cut := len(s)
+		if i := strings.Index(s[1:], "\u2581"); i >= 0 {
+			cut = i + 1
+		}
+		segment := t.viterbi(s[:cut])
+		if segment == nil {
+			return ids
+		}
+		out, s = append(out, segment...), s[cut:]
+	}
+	return out
+}
+
+// viterbi segments s into the highest scoring vocabulary pieces; on ties the longer piece wins, as in tokenizers.
+func (t *GoTokenizer) viterbi(s string) []int {
+	runes := []rune(s)
+	best := make([]float64, len(runes)+1)
+	from := make([]int, len(runes)+1)
+	ids := make([]int, len(runes)+1)
+	for i := 1; i <= len(runes); i++ {
+		best[i], from[i] = math.Inf(-1), -1
+	}
+	for start := range runes {
+		if from[start] < 0 && start > 0 {
+			continue
+		}
+		for end := start + 1; end <= len(runes); end++ {
+			piece, ok := t.unigram[string(runes[start:end])]
+			if ok && best[start]+piece.score > best[end] {
+				best[end], from[end], ids[end] = best[start]+piece.score, start, piece.id
+			}
+		}
+	}
+	var out []int
+	for end := len(runes); end > 0; end = from[end] {
+		if from[end] < 0 {
+			return nil
+		}
+		out = append(out, ids[end])
+	}
+	slices.Reverse(out)
+	return out
 }

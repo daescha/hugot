@@ -79,6 +79,16 @@ func patchBertSequenceTokenTypeIDs(batch *PipelineBatch, sepToken string) {
 	}
 }
 
+// EncodeWord tokenizes one pre-split word without special tokens, as Hugging Face tokenizers do for pretokenized input.
+func (t *Tokenizer) EncodeWord(word string) []int {
+	return encodeWordGo(t, word)
+}
+
+// SpecialTokens returns the ids the post-processor puts before and after a single sequence.
+func (t *Tokenizer) SpecialTokens() (prefix, suffix []int) {
+	return t.GoTokenizer.prefix, t.GoTokenizer.suffix
+}
+
 func AllInputTokens(pipeline *BasePipeline) error {
 	return allInputTokensGo(pipeline)
 }
